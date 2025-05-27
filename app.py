@@ -1,33 +1,34 @@
 import gradio as gr
-import tensorflow as tf
 import numpy as np
+from tensorflow.keras.models import load_model
 from PIL import Image
 
 # Load your trained model
-model = tf.keras.models.load_model("cat_breed_model.h5")
+model = load_model("model_Xception_Adam (1).h5")
 
-# Replace with your real class names
-class_names = ['Abyssinian', 'Bengal', 'Birman', ..., 'Siamese']
+# Your actual class names
+class_names = [
+    "Tuxedo", "Sphunx", "Siamese", "Russian Blue", "Ragdoll",
+    "Persian", "Maine Coon", "Egyptian Mau", "British Shorthair", "Bombay",
+    "Birman", "Bengal", "American Shorthair", "American Bobtail", "Abyssinian"
+]
 
-def predict_cat_breed(img):
-    img = img.resize((224, 224))
-    img_array = tf.keras.preprocessing.image.img_to_array(img) / 255.0
-    img_array = np.expand_dims(img_array, axis=0)
+# Define prediction function
+def predict_cat_breed(image):
+    image = image.resize((224, 224))
+    image = np.array(image) / 255.0
+    image = np.expand_dims(image, axis=0)
+    prediction = model.predict(image)[0]
+    top_index = np.argmax(prediction)
+    breed = class_names[top_index]
+    confidence = prediction[top_index]
+    return f"Prediction: {breed} ({confidence * 100:.2f}%)"
 
-    prediction = model.predict(img_array)
-    predicted_idx = np.argmax(prediction)
-    breed = class_names[predicted_idx]
-    confidence = float(np.max(prediction))
-
-    return f"{breed} ({confidence*100:.2f}%)"
-
-# Gradio interface
-iface = gr.Interface(
+# Launch the app
+gr.Interface(
     fn=predict_cat_breed,
     inputs=gr.Image(type="pil"),
     outputs="text",
-    title="Cat Breed Classifier",
-    description="Upload a cat image to classify the breed."
-)
-
-iface.launch()
+    title="🐱 Cat Breed Classifier",
+    description="Upload a cat image to predict its breed. Supports 15 breeds including Tuxedo, Siamese, Persian, and more."
+).launch()
