@@ -23,7 +23,7 @@ def predict_top_2(image):
     image = np.array(image) / 255.0
     image = np.expand_dims(image, axis=0)
     prediction = model.predict(image)[0]
-    top_2_indices = prediction.argsort()[-2:][::-1]  # Top 2 indices
+    top_2_indices = prediction.argsort()[-5:][::-1]  
     results = {class_names[i].replace('_', ' '): float(prediction[i]) for i in top_2_indices}
     return results
 
