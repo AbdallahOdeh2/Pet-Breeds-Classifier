@@ -4,7 +4,7 @@ from tensorflow.keras.models import load_model
 from PIL import Image
 
 # Load your trained model
-model = load_model("my_xception_model.h5")
+model = load_model("my_model.h5")
 
 # Updated class names – dogs and cats
 class_names = [
